@@ -209,6 +209,28 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;padding:6px 18px 10px
   section[role="tabpanel"]{display:block!important}
   .card,.day{break-inside:avoid}
 }
+
+/* Sleeping: by-family chronological flow */
+.fchips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.fchip{border:1.5px solid var(--pine-2);background:transparent;color:var(--pine-2);border-radius:999px;padding:6px 13px;font-size:14px;font-weight:600;cursor:pointer}
+.fchip.on{background:var(--pine-2);color:#fff}
+.flow{margin:6px 0 2px}
+.famflow{margin:14px 0 4px}
+.famflow h3{margin:0 0 8px}
+.stop{display:flex;gap:12px;position:relative;padding:0 0 14px 0}
+.stop::before{content:"";position:absolute;left:6px;top:16px;bottom:-2px;width:2px;background:var(--line)}
+.stop:last-child::before{display:none}
+.dot{flex:0 0 auto;width:14px;height:14px;border-radius:50%;margin-top:3px;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line);z-index:1}
+.dot.boz{background:var(--pine-2)}
+.dot.salt{background:var(--gold)}
+.dot.split{background:linear-gradient(90deg,var(--pine-2) 50%,var(--gold) 50%)}
+.dot.fly{background:#fff;border-color:var(--mut)}
+.stop .when{font-weight:700;font-size:14.5px}
+.stop .where{font-size:14.5px}
+.stop .detail{font-size:13.5px;color:var(--mut)}
+.legend{font-size:13px;color:var(--mut);margin-top:8px}
+.legend .dot{display:inline-block;vertical-align:-2px;margin:0 4px 0 10px;width:11px;height:11px}
+.legend .dot:first-child{margin-left:0}
 </style>
 </head>
 <body>
@@ -343,6 +365,18 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;padding:6px 18px 10px
 
 <!-- ================= SLEEPING ================= -->
 <section id="sleep" role="tabpanel" aria-labelledby="tab-sleep">
+  <div class="card">
+    <h2>Where you sleep, night by night</h2>
+    <p class="mut">Pick your family to see your chronological flow — which house, which room, each night.</p>
+    <div class="fchips" id="sleepChips"></div>
+    <div class="flow" id="sleepFlow"></div>
+    <p class="legend"><span class="dot boz"></span>Bozeman<span class="dot salt"></span>Salt House, Big Sky<span class="dot split"></span>Split between houses<span class="dot fly"></span>Flying home</p>
+  </div>
+  <div class="card">
+    <h2>Room by room — hosts' view</h2>
+    <p class="mut">Every room, every night, for whoever is juggling beds.</p>
+  </div>
+
   <div class="card">
     <h2>Big Sky — the Salt House</h2>
     <p class="mut">Three nights only: Sat Dec 26 – Mon Dec 28.</p>
@@ -607,6 +641,59 @@ var FAMS=[
  sleep:["Dec 22–27: Bozeman loft · queen (not Salt House on the 27th — early flight home on the 28th; Dec 26 spot still to confirm)"],
  days:[["Tue 22","Arrive 10:25 a.m."],["Wed 23","Free day in Bozeman"],["Thu 24","Photos 10 a.m. · Sleigh ride noon"],["Fri 25","Christmas Day"],["Sat 26","Ski Big Sky"],["Sun 27","Ski Big Sky, back to Bozeman that evening"],["Mon 28","Fly home 7:55 a.m. — WN4054 BZN → Denver, WN1706 → Milwaukee, lands 1:40 p.m."]],
  extra:"Your meal assignments: soup lunch + Christmas Cosmos cocktails on Wed Dec 23, chips + guacamole on Thu Dec 24, and salad + rolls/bread for Christmas dinner on Fri Dec 25."}];
+
+
+/* ---------------- Sleeping: by-family chronological flow ---------------- */
+var SLEEPFLOW=[
+{name:"MT Fiedlers — the hosts",stops:[
+["Dec 21–25","boz","Bozeman — Master","Ester, Matt + Kinzie (pop-up twin); Audrey + Rhett on floor mattresses from Dec 22"],
+["Sat Dec 26","split","Split","Salt House: Ester, Matt, Kinzie (bunk room), Audrey (guest room) · Bozeman: Rhett (Master)"],
+["Sun Dec 27","split","Split","Salt House: Matt, Kinzie (bunk), Audrey (guest) · Bozeman: Ester, Rhett (Master)"],
+["Mon Dec 28","split","Split","Salt House: Matt, Kinzie (bunk) · Bozeman: Ester, Audrey, Rhett (Master)"],
+["Dec 29–30","salt","Salt House, Big Sky","Whole family; Kinzie at ski team camp"]]},
+{name:"Dave + Sharon",stops:[
+["Dec 21–25","boz","Bozeman — guest room","Queen"],
+["Sat Dec 26","salt","Salt House — master","King"],
+["Sun Dec 27","boz","Bozeman — guest room","Back down after skiing"],
+["Mon Dec 28","fly","Fly home","Flight time TBC"]]},
+{name:"The Derus family",stops:[
+["Dec 21–26","boz","Bozeman","Kate + Tyler: Kinzie's room · Mae: Master floor mattress · Jack: Master closet cot · Lou: cot (room TBD) · Grace: pack 'n play"],
+["Sun Dec 27","fly","Fly home ~7 a.m.","Drive back from Big Sky the night of Dec 26"]]},
+{name:"The Zubas",stops:[
+["Dec 22–25","boz","Bozeman","Jenna + Jake: Audrey's room · Jozie: Master floor mattress · Julian: Master closet cot · Jrue: cot (room TBD) · Jett: Audrey's closet pack 'n play"],
+["Sat Dec 26","split","Split","Salt House: Jozie (guest room) · Bozeman: Jenna, Jake, Julian, Jrue, Jett"],
+["Sun Dec 27","split","Split","Salt House: Jenna + Jett (bunk room), Jozie (guest room) · Bozeman: Jake, Julian, Jrue"],
+["Mon Dec 28","boz","Bozeman","Jenna + Jake: Audrey's room · Jozie: Master floor mattress · kids as before"],
+["Tue Dec 29","fly","Fly home 11:05 a.m.","SW1187 to Denver, then SW1699 to Chicago Midway"]]},
+{name:"Jess, Dylan + Tate",stops:[
+["Dec 22–25","boz","Bozeman — Rhett's room","King; Tate in pack 'n play"],
+["Dec 26–27","salt","Salt House — office","Queen; Tate in pack 'n play"],
+["Mon Dec 28","boz","Bozeman — Rhett's room","Ride down in Jenna's car"],
+["Tue Dec 29","fly","Fly home 8:14 a.m.","UA 1069 to Chicago O'Hare"]]},
+{name:"Tom + Emily",stops:[
+["Dec 22–27","boz","Bozeman — loft","Queen. Not Salt House on the 27th (early flight home on the 28th); Dec 26 spot still to confirm"],
+["Mon Dec 28","fly","Fly home 7:55 a.m.","WN4054 to Denver, WN1706 to Milwaukee, lands 1:40 p.m."]]}
+];
+(function(){
+  var chips=document.getElementById("sleepChips"),flow=document.getElementById("sleepFlow");
+  if(!chips||!flow)return;
+  var names=["All families"].concat(SLEEPFLOW.map(function(f){return f.name;}));
+  chips.innerHTML=names.map(function(n,i){return '<button class="fchip'+(i===0?' on':'')+'" data-i="'+i+'">'+n+'</button>';}).join("");
+  function render(sel){
+    var fams=sel===0?SLEEPFLOW:[SLEEPFLOW[sel-1]];
+    flow.innerHTML=fams.map(function(f){
+      return '<div class="famflow"><h3>'+f.name+'</h3>'+f.stops.map(function(st){
+        return '<div class="stop"><span class="dot '+st[1]+'"></span><div><div><span class="when">'+st[0]+'</span> · <span class="where">'+st[2]+'</span></div><div class="detail">'+st[3]+'</div></div></div>';
+      }).join("")+'</div>';
+    }).join("");
+  }
+  chips.addEventListener("click",function(e){
+    var b=e.target.closest(".fchip");if(!b)return;
+    chips.querySelectorAll(".fchip").forEach(function(c){c.classList.remove("on");});
+    b.classList.add("on");render(+b.dataset.i);
+  });
+  render(0);
+})();
 
 /* ---------------- Tabs ---------------- */
 var tabBtns=document.querySelectorAll(".tabbar button");
