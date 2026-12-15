@@ -338,6 +338,9 @@ footer{color:var(--mut);font-size:12.5px;text-align:center;padding:6px 18px 10px
     <p>Every meal, day by day — who’s already on it, and every open slot still marked <b style="color:var(--cran)">TBD</b>. Pick your name, then tap <b>Sign up</b> on any open slot to take it.</p>
     <label class="flabel" for="myName">Signing up as</label>
     <select id="myName"></select>
+    <label class="flabel">Also assign (tag your partner / group)</label>
+    <div id="assignTags" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+    <p class="small mut" style="margin-top:6px">Tagging adds them to the signup — e.g. Emily signs up and tags Tom, the slot shows “Emily + Tom”.</p>
     <p class="small mut" style="margin-top:8px">Signups are saved <b>on this phone only</b> — they don’t sync to anyone else’s phone yet. Use the button below to send your list to the family chat so Ester has the full picture.</p>
     <p style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
       <button class="btn small" id="copyBtn" type="button">Copy my signups</button>
@@ -799,8 +802,20 @@ function persist(){try{localStorage.setItem(KEY,JSON.stringify(signups));}catch(
 var nameSel=document.getElementById("myName");
 nameSel.innerHTML=PEOPLE.map(function(p){return '<option value="'+p+'"'+(p==="Tom"?" selected":"")+">"+p+"</option>";}).join("");
 try{var savedName=localStorage.getItem(KEY+"-name");if(savedName&&PEOPLE.indexOf(savedName)>=0)nameSel.value=savedName;}catch(e){}
-nameSel.addEventListener("change",function(){try{localStorage.setItem(KEY+"-name",nameSel.value);}catch(e){}});
-function myName(){return nameSel.value||"Tom";}
+nameSel.addEventListener("change",function(){try{localStorage.setItem(KEY+"-name",nameSel.value);}catch(e){} renderTags();});
+var assigned=[]; try{assigned=JSON.parse(localStorage.getItem(KEY+"-assign")||"[]")||[];}catch(e){assigned=[];}
+function renderTags(){var wrap=document.getElementById("assignTags"); if(!wrap)return;
+ wrap.innerHTML=PEOPLE.filter(function(p){return p!==nameSel.value;}).map(function(p){
+  var on=assigned.indexOf(p)>=0;
+  return '<button type="button" class="btn small '+(on?'':'ghost')+'" data-tag="'+p+'" aria-pressed="'+on+'">'+(on?'✓ ':'')+p+'</button>';}).join("");
+ wrap.querySelectorAll("[data-tag]").forEach(function(b){b.addEventListener("click",function(){
+  var p=b.getAttribute("data-tag"),i=assigned.indexOf(p);
+  if(i>=0)assigned.splice(i,1); else assigned.push(p);
+  try{localStorage.setItem(KEY+"-assign",JSON.stringify(assigned));}catch(e){}
+  renderTags();});});}
+renderTags();
+function myName(){var base=nameSel.value||"Tom"; var tags=assigned.filter(function(p){return p!==base;});
+ return tags.length?base+" + "+tags.join(" + "):base;}
 
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
 function renderMeals(){
